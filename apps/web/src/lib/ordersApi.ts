@@ -15,7 +15,13 @@ export type Order = {
   items: OrderItem[];
 };
 
-export const createOrder = (token: string, items: { productId: string; quantity: number }[]) =>
-  request<Order>("/orders", { method: "POST", body: { items }, token });
+export const createOrder = (
+  token: string,
+  items: { productId: string; quantity: number }[],
+) => request<Order>("/orders", { method: "POST", body: { items }, token });
 
 export const getOrders = (token: string) => request<Order[]>("/orders", { token });
+
+export function startCheckout(token: string, orderId: string) {
+  return request<{ url: string }>(`/checkout/${orderId}`, { method: "POST" , token});
+}

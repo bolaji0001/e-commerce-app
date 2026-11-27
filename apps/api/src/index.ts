@@ -7,12 +7,14 @@ import { pool } from "./db/pool.js";
 import { authRouter } from "./routes/auth.js";
 import { ordersRouter } from "./routes/orders.js";
 import { productsRouter } from "./routes/products.js";
+import { checkoutRouter } from "./routes/checkout.js";
 
 const app = express();
 app.set("trust proxy", 1);
 app.use(helmet());
 app.use(cors({ origin: process.env.CORS_ORIGIN ?? "http://localhost:5173" }));
 app.use(express.json({ limit: "10kb" }));
+app.use("/checkout", checkoutRouter);
 
 app.get("/health", async (_req, res) => {
   try {

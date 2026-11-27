@@ -8,6 +8,8 @@ import CartPage from "./pages/CartPage";
 import OrdersPage from "./pages/OrdersPage";
 import ProductPage from "./pages/ProductPage";
 import ProductsPage from "./pages/ProductsPage";
+import CheckoutCancelPage from "./pages/CheckoutCanclePage";
+import CheckoutSuccessPage from "./pages/CheckoutSuccessPage";
 
 export default function App() {
   const { count } = useCart();
@@ -60,6 +62,8 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/account" element={<AccountPage />} />
             <Route path="/orders" element={<OrdersPage />} />
+            <Route path="/checkout/success" element={<CheckoutSuccessPage/>} />
+            <Route path="/checkout/cancel" element={<CheckoutCancelPage/>} />
           </Route>
           <Route path="*" element={<p>Page not found.</p>} />
         </Routes>

@@ -3,7 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/useAuth";
 import { useCart } from "../cart/useCart";
 import { formatPrice } from "../lib/api";
-import { createOrder } from "../lib/ordersApi";
+
+import {createOrder,startCheckout} from "../lib/ordersApi";
 
 export default function CartPage() {
   const { items, subtotal_cents, setQuantity, removeItem, clear } = useCart();
@@ -17,12 +18,12 @@ export default function CartPage() {
     setPlacing(true);
     setError("");
     try {
-      await createOrder(
-        token,
-        items.map((i) => ({ productId: i.productId, quantity: i.quantity }))
-      );
-      clear();
-      navigate("/orders");
+     
+      const order = await createOrder( token,
+        items.map((item) => ({ productId: item.productId, quantity: item.quantity })),);
+const { url } = await startCheckout(token, order.id);
+window.location.assign(url);
+     
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not place order");
     } finally {
