@@ -182,7 +182,15 @@ webhooksRouter.post(
     let event: Stripe.Event;
     try {
       event = stripe.webhooks.constructEvent(req.body, signature, webhookSecret);
-    } catch {
+    } catch (err) {
+      console.error(
+        "Webhook signature verification failed:",
+        err instanceof Error ? err.message : err,
+        "| body is Buffer:",
+        Buffer.isBuffer(req.body),
+        "| secret starts with:",
+        webhookSecret.slice(0, 8),
+      );
       return res.status(400).json({ error: "Invalid signature" });
     }
 
