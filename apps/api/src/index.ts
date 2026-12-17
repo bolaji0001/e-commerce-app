@@ -33,6 +33,7 @@ app.get("/health", async (_req, res) => {
 app.use("/auth", authRouter);
 app.use("/products", productsRouter);
 app.use("/orders", ordersRouter);
+app.use("/checkout", checkoutRouter);
 
 // Unknown routes
 app.use((_req, res) => {
