@@ -20,7 +20,11 @@ export const createOrder = (
   items: { productId: string; quantity: number }[],
 ) => request<Order>("/orders", { method: "POST", body: { items }, token });
 
-export const getOrders = (token: string) => request<Order[]>("/orders", { token });
+// Fetches one of the logged-in user's orders (GET /orders/:id).
+// If you already have a function for this from Day 6, reuse it instead.
+export function getOrder(orderId: string) {
+  return request<{ status: string }>(`/orders/${orderId}`);
+}
 
 export function startCheckout(token: string, orderId: string) {
   return request<{ url: string }>(`/checkout/${orderId}`, { method: "POST" , token});
