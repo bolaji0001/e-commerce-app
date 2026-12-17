@@ -10,6 +10,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useCart } from "../cart/useCart";
 import { getOrder } from "../lib/ordersApi";
+import { useAuth } from "../auth/useAuth";
+
 
 const POLL_INTERVAL_MS = 2000;
 const MAX_ATTEMPTS = 15;
@@ -17,8 +19,9 @@ const MAX_ATTEMPTS = 15;
 export default function CheckoutSuccessPage() {
   const [params] = useSearchParams();
   const orderId = params.get("order_id");
-  const { clear } = useCart();
-
+  const { clear } = useCart();   // <- wrong place
+const { token } = useAuth();   // <- wrong place
+ 
   const [status, setStatus] = useState<string>("pending");
   const [timedOut, setTimedOut] = useState(false);
 
@@ -32,15 +35,16 @@ export default function CheckoutSuccessPage() {
 
   // Poll the order until the webhook has changed its status.
   useEffect(() => {
-    if (!orderId) return;
+    if (!orderId || !token) return;
     const id = orderId;
+    const authToken = token;
     let cancelled = false;
     let attempts = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     async function poll() {
       try {
-        const order = await getOrder(id);
+        const order = await getOrder(authToken, id); // <- token first
         if (cancelled) return;
         setStatus(order.status);
         if (order.status !== "pending") return; // paid or refunded: stop
@@ -61,7 +65,7 @@ export default function CheckoutSuccessPage() {
       cancelled = true; // stop polling if the user leaves the page
       if (timer) clearTimeout(timer);
     };
-  }, [orderId]);
+  }, [orderId, token]);
 
   return (
     <div className="mx-auto max-w-lg p-6 text-center">
